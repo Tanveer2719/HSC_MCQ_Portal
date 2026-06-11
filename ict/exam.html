@@ -97,6 +97,24 @@
             border-radius: 8px;
             border: 1px solid #dcdde1;
         }
+
+        /* Responsive Image Styling for Logic Gates / Diagrams */
+        .question-image-container {
+            text-align: center;      /* Centers the diagram in the question card */
+            margin: 15px 0 20px 0;   /* Adds clean breathing room above and below the diagram */
+            background: #ffffff;     /* Keeps background white behind the graphic */
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .question-img {
+            max-width: 100%;         /* Prevents image from stretching wider than the container */
+            height: auto;            /* Maintains aspect ratio dynamically */
+            max-height: 220px;       /* Keeps logic gates at an elegant, uniform scale */
+            border: 1px dashed #dcdde1; /* Adds a clean placeholder frame around the diagram */
+            border-radius: 6px;
+            object-fit: contain;
+        }
     </style>
 </head>
 <body>
@@ -122,7 +140,7 @@
 
 <script>
     // REPLACE WITH YOUR GOOGLE APPS SCRIPT WEB APP URL
-    const API_URL = "https://script.google.com/macros/s/AKfycbymYSWUvfoaKdT86ml93Quh13zEpiVsq7n39Cm4wElwIml-Yi3OnrY1WC0XG_OkW_P4dg/exec"; 
+    const API_URL = "https://script.google.com/macros/s/AKfycbzmMUR6qmPvsbeRXvXk_hlvqS8w9F1oDmiJ27njDUveKu7XxteoWL8ZQRf4HdAdctCxzg/exec"; 
     
     let questions = [];
     let userAnswers = {};
@@ -151,11 +169,21 @@
             qDiv.className = 'question-box';
             qDiv.id = `box-${index}`;
             
-            // --- NOTICE THE CHANGED LINE HERE ---
-            // Using innerHTML allows the browser to parse HTML blocks when present, 
-            // while safely treating normal text questions exactly as they were.
+            // Check if an image URL exists for this question
+            let imageHtml = "";
+            if (q.image && q.image.trim() !== "") {
+                imageHtml = `
+                    <div class="question-image-container">
+                        <img src="${q.image}" alt="Question Diagram" class="question-img">
+                    </div>
+                `;
+            }
+            
             qDiv.innerHTML = `
                 <div class="question-text">Q${index + 1}. <span id="q-text-${index}"></span></div>
+                
+                ${imageHtml}
+                
                 ${q.options.map((opt, i) => `
                     <label class="option" id="label-${index}-${String.fromCharCode(65 + i)}">
                         <input type="radio" name="q-${index}" value="${String.fromCharCode(65 + i)}" onchange="saveAndLockAnswer(${index}, '${String.fromCharCode(65 + i)}')">
@@ -165,11 +193,11 @@
             `;
             container.appendChild(qDiv);
             
-            // Explicitly inject the text string via innerHTML here
+            // Inject text safely via innerHTML to support standard text or pre/code blocks
             document.getElementById(`q-text-${index}`).innerHTML = q.question;
         });
     }
-    
+
     // 2. New Lock Logic Function
     function saveAndLockAnswer(qIdx, ans) { 
         // Save the answer to our database log object
