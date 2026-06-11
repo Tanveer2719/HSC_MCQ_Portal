@@ -144,30 +144,32 @@
         }
     }
 
-        // 1. Updated Render Function (Added an 'onclick' block to the layout)
     function renderAllQuestions() {
         const container = document.getElementById('questions-container');
         questions.forEach((q, index) => {
             const qDiv = document.createElement('div');
             qDiv.className = 'question-box';
-            qDiv.id = `box-${index}`; // Added an ID to the question container for styling later
+            qDiv.id = `box-${index}`;
             
+            // --- NOTICE THE CHANGED LINE HERE ---
+            // Using innerHTML allows the browser to parse HTML blocks when present, 
+            // while safely treating normal text questions exactly as they were.
             qDiv.innerHTML = `
-                <div class="question-text">Q${index + 1}. ${q.question}</div>
+                <div class="question-text">Q${index + 1}. <span id="q-text-${index}"></span></div>
                 ${q.options.map((opt, i) => `
                     <label class="option" id="label-${index}-${String.fromCharCode(65 + i)}">
-                        <input type="radio" 
-                            name="q-${index}" 
-                            value="${String.fromCharCode(65 + i)}" 
-                            onchange="saveAndLockAnswer(${index}, '${String.fromCharCode(65 + i)}')">
+                        <input type="radio" name="q-${index}" value="${String.fromCharCode(65 + i)}" onchange="saveAndLockAnswer(${index}, '${String.fromCharCode(65 + i)}')">
                         ${opt}
                     </label>
                 `).join('')}
             `;
             container.appendChild(qDiv);
+            
+            // Explicitly inject the text string via innerHTML here
+            document.getElementById(`q-text-${index}`).innerHTML = q.question;
         });
     }
-
+    
     // 2. New Lock Logic Function
     function saveAndLockAnswer(qIdx, ans) { 
         // Save the answer to our database log object
