@@ -116,6 +116,15 @@
             object-fit: contain;
         }
     </style>
+    <script>
+        window.MathJax = {
+            tex: {
+            inlineMath: [['$', '$']],
+            displayMath: [['$$', '$$']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 </head>
 <body>
 
@@ -197,6 +206,10 @@
             // Inject text safely via innerHTML to support standard text or pre/code blocks
             document.getElementById(`q-text-${index}`).innerHTML = q.question;
         });
+
+        if (window.MathJax && window.MathJax.typeset) {
+            window.MathJax.typeset();
+        }
     }
 
     // 2. New Lock Logic Function
